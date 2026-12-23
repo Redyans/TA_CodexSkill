@@ -195,6 +195,8 @@ CORE 不包含固定目录、菜单、Unity 补丁版本、历史工具位置或
 
 RenderDoc 源码分支的版本与构建事实记录在 [RenderDoc v1.47 多 Vulkan 实例捕获案例](Profiles/RenderDoc/renderdoc-v1-47-multi-vulkan-case.md)；该 Profile 不属于 ProjectACG 运行时工具约定，只用于追踪本次 RenderDoc 改造的源码落点、Windows 交付产物和验证边界。
 
+Android 启动层修复、外部纹理抓帧实验和独立桌面打包的具体事实见 [RenderDoc 1.24 Android 修复案例](Profiles/RenderDoc/renderdoc-v1-24-android-layer-repair.md)。该案例与 v1.47 多 Vulkan 实例改造分别维护，使用时按目标源码版本选择。
+
 ## 资源加载与规则维护
 
 - 资源浏览器、材质/贴图表格出现打开或滚动卡顿，或需要虚拟列表、筛选缓存与导入设置预览：读取 TOOL-CMP-01、TOOL-ARC-01、TOOL-ARC-02、TOOL-OPS-02、TOOL-VAL-01、TOOL-VAL-02 和 [Unity Editor 资源表格性能与缓存设计参考](references/unity-editor-resource-table-performance.md)；ProjectACG 任务再读取 [Scene Explorer 资源表格性能 Profile](Profiles/ProjectACG/scene-explorer-resource-table-performance.md)。区分首次扫描、持续重绘、冷缓存和批量导入；算法通过不等于 Unity 实测通过。
@@ -220,6 +222,7 @@ RenderDoc 源码分支的版本与构建事实记录在 [RenderDoc v1.47 多 Vul
 - 需要总结角色 Prefab 生成器的可迁移实现、问题排查、资产兼容、删除后重建、GUID 保持或验证矩阵：读取 [Unity 角色 Prefab 生成器开发经验参考](references/character-prefab-builder-development-patterns.md)；ProjectACG `CharacterPrefabBuilder` 任务再读取 [CharacterPrefabBuilder GUID 保持 Profile](Profiles/ProjectACG/character-prefab-builder-guid-preservation-profile.md)。
 - 导入、构建、运行时协作或全局 Hook：额外读取 TOOL-ARC-03、TOOL-VAL-03；先确认显式局部入口是否足够。
 - 修改 RenderDoc 源码、处理 Vulkan 多实例捕获或构建 Windows 交付包：读取 [RenderDoc 多 Vulkan 实例捕获与 Windows 构建参考](references/renderdoc-vulkan-capture-and-windows-build.md) 和 [RenderDoc v1.47 多 Vulkan 实例捕获案例](Profiles/RenderDoc/renderdoc-v1-47-multi-vulkan-case.md)；同时以目标源码、官方构建文档和实际命令输出重新验证，不把符号改名当作性能优化或检测规避手段。
+- 排查 Android 图形调试层启动黑屏、捕获禁用、回放限制，或集成桌面与手机组件时，读取 [RenderDoc Android 修复与接入经验](references/renderdoc-android-capture-repair-and-integration.md) 和 [RenderDoc 1.24 Android 修复案例](Profiles/RenderDoc/renderdoc-v1-24-android-layer-repair.md)。按当前授权执行，用户要求只打包时记录待验项，保留设备现场。
 - 在资源管理器里为包体文件增加一键安装入口、把 `adb` / `go-ios` 安装链路做成脚本工具，或排查「菜单不出现」「安装中途断开」「长任务看起来卡死」：读取 [移动设备一键安装工具链与右键集成参考](references/mobile-device-install-pipeline-and-context-menu.md)；同时验证注册位置、外壳刷新、并发互斥与设备侧安装结果，不以脚本退出码单独作为结论。
 - 模型导入规则、目录/文件名匹配或 `OnPreprocessModel`：额外读取 TOOL-ARC-03、TOOL-OPS-01、TOOL-OPS-02、TOOL-OPS-03、TOOL-VAL-01、TOOL-VAL-02、TOOL-VAL-03，以及 [Unity 模型导入规则与编译快照参考](references/unity-model-import-rules-and-snapshot.md)；ProjectACG 任务再读取 [通用模型导入规则 Profile](Profiles/ProjectACG/model-import-rule-pipeline.md)。
 - 把一套纯 Editor 工具目录从其他工程整体迁入、改写内部路径、处理目标工程同名工具或下线旧版运行时组件：额外读取 TOOL-CMP-01、TOOL-ARC-02、TOOL-OPS-01、TOOL-VAL-01、TOOL-VAL-03 和 [Unity Editor 工具集跨工程迁移与旧件下线参考](references/unity-editor-tool-cross-project-migration.md)；ProjectACG 地表工具任务再读取 [网格地形与地表工具集 Profile](Profiles/ProjectACG/mesh-surface-terrain-toolset.md)。
