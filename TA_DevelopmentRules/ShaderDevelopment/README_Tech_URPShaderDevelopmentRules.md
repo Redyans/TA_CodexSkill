@@ -97,6 +97,8 @@ PBR 不是复杂度等级。实现选择必须同时判断两个维度：
 
 重构前必须冻结：受影响材质、属性/贴图通道、默认值、枚举编码、Keyword、Pass/`LightMode`、Render Queue、Blend、ZWrite、ZTest、Cull、Stencil、RendererFeature、相机、目标平台、Frame Debugger 路径和代表性 A/B 基线。任何有意表现变化必须作为独立 Look Change 需求确认。
 
+**混合精度边界**。保真优化中，禁止将镜面分布、可见性、关键点积与除法、近零向量归一化、敏感采样坐标及可能超出低精度范围的 HDR 计算降为半精度。保护范围从影响结果的输入运算延伸到最后一个敏感消费者，包括中间存储和共享函数的参数、返回值。保留至少 `float` 级运算精度，禁止通过全局精度宏、类型别名或隐式转换绕过。无法证明范围与误差安全时保留原高精度。按[通用优化方案 §3.3](references/ta-shader-optimization/SKILL.md)划分计算范围。
+
 ### ARC｜渲染职责与源码边界
 
 #### ARC-01｜材质、光照、Pass 与资源的职责分层
@@ -226,6 +228,8 @@ PBR 不是复杂度等级。实现选择必须同时判断两个维度：
 #### VAL-02｜视觉、时序与性能回归
 
 用固定场景/角色、相机、时间点、质量、曝光和输入做 A/B。验证主光、附加灯、阴影、GI、Fog、透明/裁剪、高频法线与高光（含 Specular AA）、深度/Stencil、目标 Pass、资源生产/消费和 Frame Debugger Draw 顺序。
+
+调整精度时，按[通用优化方案 OPT-05](references/ta-shader-optimization/SKILL.md)覆盖零权重、极小分母、正面与掠射、退化方向及 HDR 峰值等相关边界。分别检查敏感中间量、写入目标后的结果和最终画面。参与有效计算或输出的数值出现 `NaN`、`Inf` 或异常截断时，停止采用该降精度改动，恢复受影响计算的精度并复测。
 
 在目标图形 API/设备测量纹理采样、ALU、分支发散、屏幕覆盖、透明 Overdraw、Pass、临时 RT、CPU Draw/Setup 和变体影响。场景任务覆盖相机与 RendererFeature；角色任务还覆盖部位组合、动画帧、表情、眨眼、透明层级和多角色。
 
@@ -407,6 +411,7 @@ Chara_V2 当前存在 `#pragma target 3.0` 和 `3.5`。例如 `Chara_Cloth_V2.sh
 | 角色复杂 Toon / 多 Pass | `CHR-02` 至 `CHR-05`、Binding、Common、Prefab、动画 | 保持 Kernel、部位层级、动画和 Pass 契约。 |
 | 2D 条带式 3D LUT / 肤色 LUT | [`references/packed-3d-color-lut-sampling-and-debugging.md`](references/packed-3d-color-lut-sampling-and-debugging.md)、目标 Shader/生成器/Importer、当前项目 Profile | 冻结颜色域和布局，验证插值连续性，区分 LUT、阴影色和 Ramp。 |
 | 分支 / Keyword / GUI | `CTL-*`、`PRJ-02`、[`references/keyword-enum-feature-switch-and-gui-sync.md`](references/keyword-enum-feature-switch-and-gui-sync.md)、材质、脚本、动画、构建证据 | 评估变体、序列化和运行时写入；核对关键字列表首项是否等于默认档、各 Pass 是否一致。 |
+| Shader 性能优化 / 寄存器压力 / 降精度 | `CMP-01`、`VAL-02`、[通用优化方案与验证清单](references/ta-shader-optimization/SKILL.md)、目标变体及基线 | 先查 §3.3 的精度边界，再对比寄存器、数值、采样、画面和真机耗时。后续通用方法更新到该参考，项目实测归入对应 Profile。 |
 | 生成/重写 Shader 或变体变化 | `WRK-02`、`VAL-03`、[`references/shader-variant-report.md`](references/shader-variant-report.md) | 输出变体参考、功能支持、低配风险与实际验证边界。 |
 | Unity / Painter Shader 对齐 | [`references/unity-substance-painter-parity.md`](references/unity-substance-painter-parity.md)、目标 Unity/Painter Shader、材质、贴图导入、当前项目 Profile | 分层验证通道、Direct、Environment 和显示域，隔离项目校准。 |
 | URP Shader 资源所有权 / Bundle 去重 | [`references/urp-shader-resource-ownership-and-bundle-dedup.md`](references/urp-shader-resource-ownership-and-bundle-dedup.md)、当前项目 Profile、Graphics/Quality/URP/Renderer/PostProcessData、YooAsset 收集器、质量运行时代码、构建产物 | 区分重复类别，冻结 Player 或 Bundle 唯一所有者，验证收集清单、运行时加载、Shader/Pass 和实际内存实例。 |
